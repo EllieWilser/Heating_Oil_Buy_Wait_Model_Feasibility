@@ -806,6 +806,43 @@ test_tuned |>
   select(model, cutoff, savings_at_report_cutoff, tuned_savings)
 ```
 
+#### Price volatility and savings by season
+
+This table checks whether the models did better in seasons when the price moved more. Volatility is the standard deviation of the weekly percent change in the retail price.
+
+```{r}
+#| label: volatility-by-season
+
+season_prices <- features_df |>
+  filter(in_season, season %in% c(val_seasons, backtest_seasons)) |>
+  arrange(week) |>
+  group_by(season) |>
+  fill(retail, .direction = "downup") |>
+  summarise(
+    start_price    = first(retail),
+    end_price      = last(retail),
+    volatility_pct = sd(retail / lag(retail) - 1, na.rm = TRUE) * 100
+  )
+
+# Savings vs. filling at the reserve level, at the report's cutoff
+season_savings <- bind_rows(
+  cutoff_results |>
+    filter(near(cutoff, buy_cutoff)) |>
+    select(season, strategy = model, savings),
+  backtest |>
+    group_by(season) |>
+    mutate(savings = total_cost[strategy == "Fill at reserve"] - total_cost) |>
+    ungroup() |>
+    filter(strategy %in% names(model_wfs)) |>
+    select(season, strategy, savings)
+) |>
+  pivot_wider(names_from = strategy, values_from = savings)
+
+season_prices |>
+  left_join(season_savings, by = "season") |>
+  arrange(desc(volatility_pct))
+```
+
 ### Conclusion
 
 In rural communities like the one I grew up in, it is a common belief that you can save money on heating oil by buying at the right time. I started this project believing it too. My results do not support it: timing heating oil prices is not a feasible way for homeowners to save money.
@@ -819,6 +856,8 @@ I set out to build a tool that tells a household with a 275 gallon tank whether 
 **Even perfect hindsight saved very little.** A household that knew every price in advance would have saved only about \$35 per season over those 12 seasons. That is the most any strategy could save under these refill rules, so a better model would not change the conclusion.
 
 **The good results did not last.** On the two test seasons (2024-25 and 2025-26), logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved \$93 out of about \$4,790 per season, or about 2%.
+
+**Volatility helped in one season, not both.** The 2025-26 season was the most volatile of the 14 seasons tested. The price rose from about \$3.84 to \$5.87 per gallon, so the models could take advantage by refilling before the increase, and they saved \$75 to \$145. The 2024-25 season was calm, and they saved only \$13 to \$20. Volatility is not enough on its own: 2022-23 was almost as volatile, but the price ended the season lower than it started, and every model lost money (\$32 to \$87).
 
 The belief is easy to understand, because prices do change a lot over a winter and a refill can cost over \$1,000. But retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.
 

@@ -1,4 +1,4 @@
-# Heating Oil Refill Calculator
+# Heating Oil Buy/Wait Model
 
 Should a household refill its heating oil tank now, or wait for a better price?
 

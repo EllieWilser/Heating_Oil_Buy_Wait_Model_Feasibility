@@ -1,5 +1,5 @@
 ---
-title: "Heating Oil Refill Calculator"
+title: "Heating Oil Buy/Wait Model"
 author: "Ellie Wilser"
 format:
   html:
@@ -115,7 +115,7 @@ I assigned refills points as well which was discussed in the approach.
 #| label: Tank-Inputs
 tank_inputs <- tibble(
   tank_size_gal   = 275,
-  gallons_on_hand = 300,
+  gallons_on_hand = 275,
   occupants       = 3,
   sq_ft           = 1800,
   thermostat_f    = 68

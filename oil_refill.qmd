@@ -24,11 +24,11 @@ editor: visual
 
 #### Back Story
 
-Growing up in a rural community, I saw the impacts of steep heating oil bills on households in upstate New York. Heating oil is commonly used in rural communities where space is available for a 275 tank. Often the cost to refill the tank can be over \$1,000 which can be unexpected for many.
+Growing up in a rural community, I saw the impacts of steep heating oil bills on households in upstate New York. Heating oil is commonly used in rural communities where space is available for a 275 gallon tank. Often the cost to refill the tank can be over \$1,000 which can be unexpected for many.
 
-When I first moved into a home with heating oil by myself last year, I discovered how difficult it is to plan ahead and know when to refill your tank. The pricing of heating oil changes drastically throughout the winter, peaking in the coldest months. My first year in this apartment, I payed almost \$2,000 in total for the heating during the winter, while keeping my heat set to 63 degrees.
+When I first moved into a home with heating oil by myself last year, I discovered how difficult it is to plan ahead and know when to refill your tank. The pricing of heating oil changes drastically throughout the winter, peaking in the coldest months. My first year in this apartment, I paid almost \$2,000 in total for the heating during the winter, while keeping my heat set to 63 degrees.
 
-I believe that I can create a tool to save families money on their residential heating oil by buying it at the correct time.
+I believed that I could create a tool to save families money on their residential heating oil by buying it at the correct time.
 
 #### Framing: a refill-timing tool
 
@@ -228,7 +228,7 @@ The weekly table and these features are built in `data_prep.qmd` (chunks `weekly
 
 #### Labeling
 
-In order for the model to learn whenever to buy or wait, I hav e to provide labeled data. I defined an optimal time to wait if the price for a gallon drops by 5 cents during the household's waiting window: the weeks it takes to burn from the early-fill point down to the reserve level, using the HDD that actually followed. This window is longer in mild weeks, shorter in cold weeks, and depends on tank size, so the label matches the decision the household actually faces. Smaller drops are defined as buy because they are not worth waiting for. Because the label depends on the tank, the models are retrained whenever the tank inputs change.
+In order for the model to learn whenever to buy or wait, I have to provide labeled data. I defined an optimal time to wait if the price for a gallon drops by 5 cents during the household's waiting window: the weeks it takes to burn from the early-fill point down to the reserve level, using the HDD that actually followed. This window is longer in mild weeks, shorter in cold weeks, and depends on tank size, so the label matches the decision the household actually faces. Smaller drops are defined as buy because they are not worth waiting for. Because the label depends on the tank, the models are retrained whenever the tank inputs change.
 
 ```{r}
 #| label: Labeling

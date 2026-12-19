@@ -1,5 +1,5 @@
 ---
-title: "Heating Oil Buy/Wait Model"
+title: "Heating Oil Buy/Wait Model Feasibility"
 subtitle: "Can a Buy/Wait Model Time a Heating Oil Refill?"
 author: "Ellie Wilser"
 institute: "DATA 607: Final Project"

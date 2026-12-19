@@ -1,4 +1,4 @@
-# Heating Oil Buy/Wait Model
+# Heating Oil Buy/Wait Model Feasibility
 
 Should a household refill its heating oil tank now, or wait for a better price?
 

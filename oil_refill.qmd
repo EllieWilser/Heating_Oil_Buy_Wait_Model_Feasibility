@@ -1,5 +1,5 @@
 ---
-title: "Heating Oil Buy/Wait Model"
+title: "Heating Oil Buy/Wait Model Feasibility"
 author: "Ellie Wilser"
 format:
   html:

@@ -25,7 +25,7 @@ Average savings per season compared with filling at the reserve level, for a 275
 
 Perfect hindsight is the cheapest possible set of refills under the same tank rules, so it is the most any strategy here could save.
 
-The short test made the models look much better than they were. Over 12 seasons, the best model saved only about $9 per season, and even perfect hindsight saved about $35. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
+The short test made the models look much better than they were. Over 12 seasons, the best model saved only about $9 per season, and even perfect hindsight saved about $35. Price volatility explains part of the gap: the models saved $75 to $145 in 2025-26, when prices rose sharply, but lost $32 to $87 in 2022-23, when prices were almost as volatile but ended lower. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
 
 ## What's in the repo
 

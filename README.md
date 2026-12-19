@@ -19,8 +19,11 @@ Average savings per season compared with filling at the reserve level, for a 275
 | XGBoost | $71 | $9 |
 | Random forest | $48 | $1 |
 | Fill early, no model | $64 | -$3 |
+| **Perfect buying** (every price known in advance) | $93 | $35 |
 
-The short test made the models look much better than they were. Over 12 seasons, timing a refill on price saved only about $5-10 per season. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
+Perfect buying is the cheapest possible set of refills under the same tank rules, so it is the most any strategy here could save.
+
+The short test made the models look much better than they were. Over 12 seasons, timing a refill on price saved only about $5-10 per season. Even a perfect buyer would have saved about $35, so there is little to gain from timing. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
 
 ## What's in the repo
 

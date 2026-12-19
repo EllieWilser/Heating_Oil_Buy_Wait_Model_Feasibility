@@ -447,7 +447,7 @@ Each test season is replayed week by week for one household. The tank starts ful
 - **Fill at reserve (baseline):** refill to full once the tank is at or below the reserve level.
 - **Fill early:** refill to full as soon as the tank has room for a minimum delivery. This shows how much of any saving comes just from buying earlier, without a model.
 - **Model strategies:** once the tank has room for a minimum delivery, refill if the model says "buy". Always refill at the reserve level, whatever the model says.
-- **Perfect buying:** the cheapest possible set of refill weeks for that season, found with every price and every week's oil use known in advance. It follows the same refill rules as the other strategies, so it is the ceiling: no strategy here can beat it.
+- **Perfect hindsight:** the cheapest possible set of refill weeks for that season, found with every price and every week's oil use known in advance. It follows the same refill rules as the other strategies, so it is the ceiling: no strategy here can beat it.
 - **True labels:** the model rule using the true buy/wait label instead of a prediction. This is not the best possible strategy: the label assumes the household is at the early-fill point, uses a fixed 5 cent threshold, and ignores prices beyond the waiting window. So a model can beat it.
 
 At the end of each season every strategy is topped off to full at the last week's price, so all strategies buy the same total gallons and costs compare fairly. Only complete test seasons are used.
@@ -484,10 +484,10 @@ season_weeks <- labeled_df |>
   ungroup() |>
   left_join(pred_df, by = "week")
 
-# Perfect buying: the refill weeks with the lowest total season cost, knowing
+# Perfect hindsight: the refill weeks with the lowest total season cost, knowing
 # every price and burn. Works backward from the last week. best_cost[s] is the
 # lowest cost of the rest of the season if the tank is full at the start of week s.
-perfect_buy_signal <- function(price, burn) {
+perfect_hindsight_signal <- function(price, burn) {
   n         <- length(price)
   best_cost <- numeric(n)
   next_fill <- rep(NA_integer_, n)
@@ -534,11 +534,11 @@ perfect_buy_signal <- function(price, burn) {
 
 # Each strategy's buy signal for each week
 strategy_names <- c("Fill at reserve", "Fill early", "Logistic regression",
-                    "Random forest", "XGBoost", "True labels", "Perfect buying")
+                    "Random forest", "XGBoost", "True labels", "Perfect hindsight")
 
 signals <- season_weeks |>
   group_by(season) |>
-  mutate(`Perfect buying` = perfect_buy_signal(retail, burn_gal)) |>
+  mutate(`Perfect hindsight` = perfect_hindsight_signal(retail, burn_gal)) |>
   ungroup() |>
   mutate(
     `Fill at reserve`    = FALSE,
@@ -618,7 +618,7 @@ backtest_summary <- backtest |>
   ) |>
   mutate(
     savings_per_season = cost_per_season[strategy == "Fill at reserve"] - cost_per_season,
-    share_of_perfect   = savings_per_season / savings_per_season[strategy == "Perfect buying"],
+    share_of_perfect   = savings_per_season / savings_per_season[strategy == "Perfect hindsight"],
     strategy = factor(strategy, levels = strategy_names)
   ) |>
   arrange(strategy)
@@ -734,10 +734,10 @@ early_val <- make_season_weeks(val_seasons) |>
 
 early_val_savings <- mean(early_val$savings)
 
-# Ceiling: perfect buying on the same seasons
+# Ceiling: perfect hindsight on the same seasons
 perfect_val <- make_season_weeks(val_seasons) |>
   group_by(season) |>
-  mutate(buy_signal = perfect_buy_signal(retail, burn_gal)) |>
+  mutate(buy_signal = perfect_hindsight_signal(retail, burn_gal)) |>
   group_modify(simulate_season) |>
   ungroup() |>
   left_join(val_baseline, by = "season") |>
@@ -745,7 +745,7 @@ perfect_val <- make_season_weeks(val_seasons) |>
 
 perfect_val_savings <- mean(perfect_val$savings)
 
-# 12-season results at the report's cutoff, next to filling early and perfect buying.
+# 12-season results at the report's cutoff, next to filling early and perfect hindsight.
 # share_of_perfect = how much of the best possible savings the strategy captured
 validation_table <- cutoff_summary |>
   filter(near(cutoff, buy_cutoff)) |>
@@ -754,7 +754,7 @@ validation_table <- cutoff_summary |>
                    savings_per_season = early_val_savings,
                    seasons_saved = sum(early_val$savings > 0),
                    seasons = nrow(early_val)),
-            tibble(strategy = "Perfect buying",
+            tibble(strategy = "Perfect hindsight",
                    savings_per_season = perfect_val_savings,
                    seasons_saved = sum(perfect_val$savings > 0),
                    seasons = nrow(perfect_val))) |>
@@ -812,7 +812,7 @@ I set out to build a refill-timing tool for a household with a 275 gallon heatin
 
 #### What I found
 
-On the two test seasons (2024-25 and 2025-26) the models looked promising. Logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48, out of about \$4,790 per season. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Over 12 earlier seasons (2012-13 to 2023-24, walk-forward), the savings mostly disappeared: XGBoost saved about \$9 per season, logistic regression \$6, the random forest \$1, and filling early lost \$3. Perfect buying, with every price known in advance, saved only about \$35 per season over those 12 seasons (\$93 on the test seasons), so the models captured at most about a quarter of a small ceiling. Tuning the buy cutoff did not help, which suggests the limit is the signal in the data, not the threshold. If the classifier is used, I recommend logistic regression because it is the simplest and was within a few dollars of the best model, but timing a refill on price saved only about \$5-10 per season over the long run.
+On the two test seasons (2024-25 and 2025-26) the models looked promising. Logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48, out of about \$4,790 per season. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Over 12 earlier seasons (2012-13 to 2023-24, walk-forward), the savings mostly disappeared: XGBoost saved about \$9 per season, logistic regression \$6, the random forest \$1, and filling early lost \$3. Perfect hindsight, with every price known in advance, saved only about \$35 per season over those 12 seasons (\$93 on the test seasons), so the models captured at most about a quarter of a small ceiling. Tuning the buy cutoff did not help, which suggests the limit is the signal in the data, not the threshold. If the classifier is used, I recommend logistic regression because it is the simplest and was within a few dollars of the best model, but timing a refill on price saved only about \$5-10 per season over the long run.
 
 #### Why this result is useful
 

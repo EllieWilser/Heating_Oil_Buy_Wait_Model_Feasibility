@@ -1,0 +1,342 @@
+---
+title: "Heating Oil Refill Calculator"
+subtitle: "Can a Buy/Wait Model Time a Heating Oil Refill?"
+author: "Ellie Wilser"
+institute: "DATA 607: Final Project"
+date: "December 2026"
+format:
+  revealjs:
+    theme: [default, presentation.scss]
+    slide-number: c/t
+    footer: "DATA 607 Final Project | Ellie Wilser"
+    transition: fade
+    background-transition: fade
+    center: false
+    width: 1280
+    height: 720
+    embed-resources: true
+execute:
+  echo: false
+  message: false
+  warning: false
+---
+
+```{r setup}
+library(tidyverse)
+
+navy   <- "#12355b"
+orange <- "#e07a1f"
+grey   <- "#b8bec9"
+
+theme_set(
+  theme_minimal(base_size = 18) +
+    theme(
+      plot.title = element_text(face = "bold", color = navy),
+      axis.title = element_text(color = "#2b2d33"),
+      panel.grid.minor = element_blank(),
+      legend.position = "top"
+    )
+)
+
+# Cleaned data saved by data_prep.qmd (render that first)
+if (!file.exists("data/features_df.rds")) {
+  stop("Cleaned data not found. Render data_prep.qmd first.")
+}
+features_df   <- read_rds("data/features_df.rds")
+hdd_normals   <- read_rds("data/hdd_normals.rds")
+nws_daily     <- read_rds("data/nws_daily.rds")
+prep_settings <- read_rds("data/prep_settings.rds")
+hdd_base      <- prep_settings$hdd_base
+
+# Tank settings, same as oil_refill.qmd
+tank_size_gal    <- 275
+occupants        <- 3
+k_factor         <- 5.5
+hot_water_gal_day <- 0.25 * occupants
+reserve_days     <- 7
+sludge_gal       <- 20
+min_delivery_gal <- 100
+
+peak_gal_day   <- max(hdd_normals$normal_hdd) / k_factor + hot_water_gal_day
+reserve_gal    <- ceiling(reserve_days * peak_gal_day + sludge_gal)
+early_fill_gal <- max(tank_size_gal - min_delivery_gal, reserve_gal)
+
+season_weeks <- features_df |> filter(in_season, !is.na(retail))
+n_weeks   <- nrow(season_weeks)
+n_seasons <- n_distinct(season_weeks$season)
+
+# Model results from the oil_refill.qmd render (Dec 5). Re-running the
+# 12-season walk-forward validation takes too long for the slides, so the
+# numbers are copied here. Update them if the report is re-rendered.
+test_metrics <- tribble(
+  ~model,                ~accuracy, ~roc_auc,
+  "Logistic regression", 0.684,     0.782,
+  "Random forest",       0.737,     0.756,
+  "XGBoost",             0.719,     0.616,
+  "Always 'buy'",        0.719,     0.500
+)
+
+savings <- tribble(
+  ~strategy,             ~test,  ~validation,
+  "Logistic regression", 79.15,  5.56,
+  "XGBoost",             71.18,  8.88,
+  "Fill early",          64.44, -2.65,
+  "Random forest",       47.53,  1.07
+)
+cost_per_season <- 4790   # fill at reserve, average of the two test seasons
+```
+
+## Background
+
+- Heating oil is common in rural upstate New York, where homes have space for a 275 gallon tank
+
+  - Refilling the tank can cost over \$1,000 at once
+  - Prices change a lot over the winter and peak in the coldest months
+
+- My first winter alone in a home with heating oil, I paid almost \$2,000 for heat with the thermostat at 63°F
+
+- This project was driven by a question I had that winter: **when should I refill?**
+
+
+## The Data
+
+| Source | What it provides |
+|:-------|:-----------------|
+| EIA API v2 | NY weekly residential heating oil price (target), NY Harbor spot, WTI crude, distillate stocks |
+| NOAA NCEI | Daily temps at Albany airport, 1991-2020 HDD normals |
+| NWS api.weather.gov | 7-day forecast for the tank calculator |
+
+
+## Step 1: How Long Until a Refill?
+
+```{r tank}
+#| fig-width: 7.5
+#| fig-height: 5.2
+forecast_hdd <- nws_daily |>
+  filter(!is.na(tmax), !is.na(tmin)) |>
+  transmute(date, hdd_forecast = pmax(0, hdd_base - (tmin + tmax) / 2))
+
+hdd_path <- tibble(date = seq(Sys.Date() + 1, by = "day", length.out = 180)) |>
+  mutate(month_day = format(date, "%m-%d")) |>
+  left_join(hdd_normals, by = "month_day") |>
+  left_join(forecast_hdd, by = "date") |>
+  mutate(
+    hdd  = coalesce(hdd_forecast, normal_hdd),
+    tank = tank_size_gal - cumsum(hdd / k_factor + hot_water_gal_day)
+  )
+
+reorder <- hdd_path |> filter(tank <= reserve_gal) |> slice(1)
+
+hdd_path |>
+  filter(date <= reorder$date + 10) |>
+  ggplot(aes(date, tank)) +
+  geom_hline(yintercept = reserve_gal, linetype = "dashed", color = orange) +
+  geom_hline(yintercept = early_fill_gal, linetype = "dotted", color = grey) +
+  geom_line(linewidth = 1.2, color = navy) +
+  geom_point(data = reorder, color = orange, size = 4) +
+  annotate("text", x = reorder$date, y = reserve_gal,
+           label = paste("Reorder by", format(reorder$date, "%b %d")),
+           vjust = -1, hjust = 1, color = orange, size = 5) +
+  scale_y_continuous(limits = c(0, tank_size_gal)) +
+  scale_x_date(date_labels = "%b %d") +
+  labs(title = "Full 275 gal tank from tomorrow", x = NULL, y = "Gallons in tank")
+```
+
+
+## Step 2: Buy or Wait?
+
+::::: columns
+::: {.column width="50%"}
+**Label**
+
+- **Wait** if the price drops at least 5¢ during the household's waiting window
+- Window = weeks to burn from the early-fill point down to the reserve, using the HDD that actually followed
+- Otherwise **buy**
+:::
+
+::: {.column width="50%"}
+**Features**
+
+- Wholesale momentum (1, 2, 4 weeks)
+- Retail to wholesale spread
+- Retail momentum
+- Crude oil change and crack spread
+- Distillate stocks
+- HDD vs. normal, season week
+:::
+:::::
+
+::: notes
+Training seasons are before 2024-25, test seasons are 2024-25 and 2025-26. Model tuning used rolling-origin cross validation, so each fold trains on the past and tests on the next season. About 28% of training weeks were labeled wait.
+:::
+
+## Three Classifiers on the Test Seasons
+
+```{r metrics}
+knitr::kable(
+  test_metrics |>
+    mutate(across(c(accuracy, roc_auc), ~ sprintf("%.3f", .x))) |>
+    rename(Model = model, Accuracy = accuracy, `ROC AUC` = roc_auc),
+  align = c("l", "c", "c")
+)
+```
+
+- Logistic regression had the best ROC AUC.
+- No model beat always guessing "buy" on accuracy, so the real test is **dollars**.
+
+::: notes
+Test seasons are 2024-25 and 2025-26, 57 weeks. Most weeks are buy weeks, so accuracy alone is misleading.
+:::
+
+## Backtest: Replaying Each Season
+
+- Tank starts full in October and burns oil with the **actual** weather each week
+- **Fill at reserve (baseline):** refill once the tank hits `r reserve_gal` gal
+- **Fill early:** refill as soon as there is room for `r min_delivery_gal` gal
+- **Model:** once there is room, refill if the model says "buy". Always refill at the reserve.
+- Every strategy is topped off at season end, so all buy the same gallons
+
+::: notes
+The fill-early rule shows how much of any saving comes just from buying earlier, without a model.
+:::
+
+## The Test Seasons Looked Promising...
+
+```{r test-savings}
+#| fig-width: 12
+#| fig-height: 4.6
+savings |>
+  mutate(strategy = fct_reorder(strategy, test),
+         is_model = strategy != "Fill early") |>
+  ggplot(aes(test, strategy, fill = is_model)) +
+  geom_col(width = 0.6) +
+  geom_text(aes(label = scales::dollar(test, accuracy = 1)),
+            hjust = -0.15, size = 6, color = "#2b2d33") +
+  scale_fill_manual(values = c(`TRUE` = navy, `FALSE` = grey), guide = "none") +
+  scale_x_continuous(labels = scales::dollar, expand = expansion(mult = c(0, 0.12))) +
+  labs(title = "Savings per season vs. fill at reserve, 2024-25 and 2025-26",
+       x = NULL, y = NULL)
+```
+
+- Out of about **\$`r format(cost_per_season, big.mark = ",")`** per season, and filling early with no model saved \$64.
+- Almost all savings came from 2025-26, when prices rose all winter.
+
+## ...but Not Over 12 Earlier Seasons
+
+```{r validation}
+#| fig-width: 12
+#| fig-height: 4.8
+savings |>
+  pivot_longer(c(test, validation), names_to = "period", values_to = "amount") |>
+  mutate(
+    period   = recode(period, test = "Test (2 seasons)",
+                      validation = "Walk-forward (2012-13 to 2023-24)"),
+    strategy = factor(strategy, levels = rev(savings$strategy))
+  ) |>
+  ggplot(aes(amount, strategy, fill = period)) +
+  geom_col(position = position_dodge(width = 0.7), width = 0.65) +
+  geom_vline(xintercept = 0) +
+  scale_fill_manual(values = c(grey, orange)) +
+  scale_x_continuous(labels = scales::dollar) +
+  labs(title = "Savings per season vs. fill at reserve", x = NULL, y = NULL, fill = NULL)
+```
+
+- Each season was predicted by models fit only on earlier seasons.
+- Tuning the buy cutoff (0.30 to 0.80) barely helped.
+
+::: notes
+Random forest and XGBoost were tuned on these same seasons, so their numbers are slightly optimistic. The best tuned cutoffs only added a few dollars, which suggests the limit is the signal in the data, not the threshold.
+:::
+
+## Results
+
+:::::::::::: columns
+::::: {.column width="33%"}
+::: big-stat
+\$79
+:::
+
+::: stat-label
+Logistic regression savings, test seasons
+:::
+:::::
+
+::::: {.column width="33%"}
+::: big-stat
+\$6
+:::
+
+::: stat-label
+Logistic regression savings, 12-season validation
+:::
+:::::
+
+::::: {.column width="33%"}
+::: big-stat
+\$5-10
+:::
+
+::: stat-label
+Realistic savings per season from timing
+:::
+:::::
+::::::::::::
+
+<br>
+
+- Retail prices follow wholesale markets that are hard to predict weeks ahead, and a tank only allows a few weeks of waiting.
+
+## Why a Small Result Is Useful
+
+- A short backtest made the strategy look much stronger than it was. The longer validation corrected that.
+- Reporting a null result gives a realistic size for the effect
+- **The tank calculator holds up:** knowing the days until the reserve avoids run-outs and costly emergency deliveries.
+- Bigger savings come from using less oil:
+
+  - Weatherization saved 17.7% of fuel oil use in Northeast homes
+  - A thermostat setback is worth up to 10% a year
+
+## Limitations and Future Research
+
+::::: columns
+::: {.column width="50%"}
+**Limitations**
+
+- EIA weekly New York averages, not a dealer's quote
+- One weather station, one tank size, an assumed K-factor
+- Only two test seasons
+- My choices for the reserve, minimum delivery and 5¢ threshold
+:::
+
+::: {.column width="50%"}
+**Future Research**
+
+- Compare SARIMA with a time-series foundation model for seasonality
+- Estimate a real K-factor from real  delivery records
+:::
+:::::
+
+## AI Disclosure
+
+The Anthrophic Claude Opus 5.5 Model was used for the following:
+
+- Initial Presentation QMD file and custom theme for presentation.
+- Aided with back testing and rolling origin cross validation.
+
+## References {.smaller}
+
+National Centers for Environmental Information. (2021). *U.S. climate normals 1991-2020, daily* \[Data set\]. NOAA. <https://www.ncei.noaa.gov/products/land-based-station/us-climate-normals>
+
+National Centers for Environmental Information. (2026). *Global Historical Climatology Network daily (GHCNd), station USW00014735* \[Data set\]. NOAA. <https://www.ncei.noaa.gov/products/land-based-station/global-historical-climatology-network-daily>
+
+National Weather Service. (2026). *API Web Service* \[Data set\]. <https://www.weather.gov/documentation/services-web-api>
+
+Oak Ridge National Laboratory. (1994). *Evaluation of the Northeast weatherization assistance program*. <https://www.osti.gov/biblio/10110514>
+
+U.S. Department of Energy. (n.d.). *Programmable thermostats*. Energy Saver. <https://www.energy.gov/energysaver/thermostats>
+
+U.S. Energy Information Administration. (2026). *EIA API v2: Petroleum prices and stocks* \[Data set\]. <https://www.eia.gov/opendata/>
+
+## Thank You {.center}
+
+Questions?

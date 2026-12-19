@@ -1,8 +1,18 @@
+# R / RStudio
+.Rproj.user
+.Rhistory
+.RData
+.Ruserdata
+.Renviron
+
+# Quarto
+/.quarto/
+*_files/
+*_cache/
+
+# macOS
 .DS_Store
-Final_Project.Rproj
-oil_refill_backup_before_conclusion.qmd
-oil_refill_backup_before_references.qmd
-oil_refill_presentation.qmd
-oil_refill_presentation.qmd.bak
-references.bib
-presentation.scss
+
+# Raw API downloads, re-created by data_prep.qmd
+data/eia_*.csv
+data/ncei_daily_*.csv

@@ -1,0 +1,39 @@
+/*-- scss:defaults --*/
+$body-bg: #ffffff;
+$body-color: #2b2d33;
+$link-color: #1f5f8b;
+$presentation-heading-color: #12355b;
+$presentation-heading-font: "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+$font-family-sans-serif: "Source Sans Pro", "Helvetica Neue", Arial, sans-serif;
+$presentation-font-size-root: 34px;
+$presentation-heading-text-transform: none;
+
+/*-- scss:rules --*/
+.reveal h2 {
+  font-weight: 600;
+  padding-bottom: 0.25em;
+  border-bottom: 4px solid #e07a1f;
+  margin-bottom: 0.8em;
+}
+
+.reveal .slide ul li { margin-bottom: 0.45em; }
+.reveal strong { color: #12355b; }
+
+/* title slide */
+#title-slide { text-align: left; }
+#title-slide .title { color: #12355b; font-size: 2em; font-weight: 700; }
+#title-slide .subtitle { color: #e07a1f; font-size: 1.1em; }
+#title-slide .quarto-title-authors { justify-content: flex-start; }
+
+/* big callout number */
+.big-stat { font-size: 2.4em; font-weight: 700; color: #e07a1f; line-height: 1.1; }
+.stat-label { color: #5b6170; font-size: 0.8em; }
+
+/* tables */
+.reveal table { font-size: 0.75em; margin: 0.5em auto; }
+.reveal table th { background: #12355b; color: #ffffff; border: none; }
+.reveal table td { border-bottom: 1px solid #dde1e8; }
+
+/* footer and slide number */
+.reveal .footer { color: #5b6170; font-size: 0.45em; }
+.reveal .slide-number { color: #5b6170; background: transparent; }

@@ -62,7 +62,7 @@ The model will be tested against a simple baseline on historical EIA weekly resi
 All data is pulled and cleaned in `data_prep.qmd`, which saves the results to `data/`. Render **`data_prep.qmd`** first, then this file. This file only reads the saved files, so it never calls an API. All analysis is done in R [@r_core] with the tidyverse [@tidyverse].
 
 | Source | What it provides | Access |
-|------------------------|------------------------|------------------------|
+|----|----|----|
 | EIA API v2, weekly heating oil and propane prices [@eia_api] | New York weekly residential No. 2 heating oil price (the target) | Free key (`EIA_API_KEY` in `~/.Renviron`) |
 | EIA API v2, spot prices | NY Harbor No. 2 heating oil and ULSD spot prices, WTI crude | Same key |
 | EIA API v2, weekly stocks | U.S. distillate fuel oil inventories | Same key |

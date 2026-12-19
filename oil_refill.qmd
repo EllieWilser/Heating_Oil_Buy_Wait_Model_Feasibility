@@ -808,17 +808,23 @@ test_tuned |>
 
 ### Conclusion
 
-I set out to build a refill-timing tool for a household with a 275 gallon heating oil tank: a K-factor calculation of days until the reserve level, plus a buy/wait classifier that says whether to refill early or wait. I judged the classifier in dollars by replaying each strategy week by week against simply filling at the reserve level.
+Timing heating oil prices is not a feasible way for homeowners to save money. I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.
 
-#### What I found
+#### Why timing the price does not work
 
-On the two test seasons (2024-25 and 2025-26) the models looked promising. Logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48, out of about \$4,790 per season. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Over 12 earlier seasons (2012-13 to 2023-24, walk-forward), the savings mostly disappeared: XGBoost saved about \$9 per season, logistic regression \$6, the random forest \$1, and filling early lost \$3. Perfect hindsight, with every price known in advance, saved only about \$35 per season over those 12 seasons (\$93 on the test seasons), so the models captured at most about a quarter of a small ceiling. Tuning the buy cutoff did not help, which suggests the limit is the signal in the data, not the threshold. If the classifier is used, I recommend logistic regression because it is the simplest and was within a few dollars of the best model, but timing a refill on price saved only about \$5-10 per season over the long run.
+**The models saved almost nothing over the long run.** Over 12 seasons (2012-13 to 2023-24, walk-forward), XGBoost saved about \$9 per season, logistic regression \$6 and the random forest \$1, while filling early with no model lost \$3. Tuning the buy cutoff did not help.
 
-#### Why this result is useful
+**Even perfect hindsight saved very little.** A household that knew every price in advance would have saved only about \$35 per season over those 12 seasons. That is the most any strategy could save under these refill rules, so a better model would not change the conclusion.
 
-A short backtest made the strategy look much stronger than it was, and the longer validation corrected that. Reporting a small or null result gives a realistic size for the effect and can save others from trusting a similar tool. It also makes sense: retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.
+**The good results did not last.** On the two test seasons (2024-25 and 2025-26), logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved \$93 out of about \$4,790 per season, or about 2%.
 
-The tank side of the tool holds up better. Knowing how many days are left before the reserve level helps a household avoid running out and avoid small or emergency deliveries, which often cost more per gallon. Bigger savings come from using less oil, such as weatherization, which saved 17.7% of fuel oil use in Northeast homes [@ornl1994], or a thermostat setback, worth up to 10% a year [@doe_thermostats], and from comparing dealer quotes.
+This makes sense. Retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.
+
+#### What homeowners can do instead
+
+Bigger savings come from using less oil. Weatherization saved 17.7% of fuel oil use in Northeast homes [@ornl1994], and a thermostat setback is worth up to 10% a year [@doe_thermostats]. Comparing dealer quotes may also help.
+
+The tank side of the tool is still useful. Knowing how many days are left before the reserve level helps a household avoid running out and avoid small or emergency deliveries, which often cost more per gallon.
 
 #### Limitations and future work
 

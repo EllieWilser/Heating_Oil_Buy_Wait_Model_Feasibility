@@ -11,6 +11,8 @@ The models are judged in dollars, by replaying each heating season week by week 
 
 ## Results
 
+**Timing heating oil prices is not a feasible way for homeowners to save money.**
+
 Average savings per season compared with filling at the reserve level, for a 275 gallon tank:
 
 | Strategy | 2 test seasons (2024-25, 2025-26) | 12 earlier seasons (walk-forward) |
@@ -23,7 +25,7 @@ Average savings per season compared with filling at the reserve level, for a 275
 
 Perfect hindsight is the cheapest possible set of refills under the same tank rules, so it is the most any strategy here could save.
 
-The short test made the models look much better than they were. Over 12 seasons, timing a refill on price saved only about $5-10 per season. Even perfect hindsight would have saved about $35, so there is little to gain from timing. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
+The short test made the models look much better than they were. Over 12 seasons, the best model saved only about $9 per season, and even perfect hindsight saved about $35. The tank calculator is the more useful half: it helps a household avoid running out or paying for small emergency deliveries.
 
 ## What's in the repo
 

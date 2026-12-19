@@ -65,7 +65,7 @@ season_weeks <- features_df |> filter(in_season, !is.na(retail))
 n_weeks   <- nrow(season_weeks)
 n_seasons <- n_distinct(season_weeks$season)
 
-# Model results from the oil_refill.qmd render (Dec 5). Re-running the
+# Model results from the oil_refill.qmd render (Dec 19). Re-running the
 # 12-season walk-forward validation takes too long for the slides, so the
 # numbers are copied here. Update them if the report is re-rendered.
 test_metrics <- tribble(
@@ -78,6 +78,7 @@ test_metrics <- tribble(
 
 savings <- tribble(
   ~strategy,             ~test,  ~validation,
+  "Perfect hindsight",   92.55,  35.19,
   "Logistic regression", 79.15,  5.56,
   "XGBoost",             71.18,  8.88,
   "Fill early",          64.44, -2.65,
@@ -95,7 +96,7 @@ cost_per_season <- 4790   # fill at reserve, average of the two test seasons
 
 - My first winter alone in a home with heating oil, I paid almost \$2,000 for heat with the thermostat at 63°F
 
-- This project was driven by a question I had that winter: **when should I refill?**
+- In rural communities, it is a common belief that you can save money by buying at the right time. **Is it true?**
 
 
 ## The Data
@@ -194,6 +195,7 @@ Test seasons are 2024-25 and 2025-26, 57 weeks. Most weeks are buy weeks, so acc
 - **Fill at reserve (baseline):** refill once the tank hits `r reserve_gal` gal
 - **Fill early:** refill as soon as there is room for `r min_delivery_gal` gal
 - **Model:** once there is room, refill if the model says "buy". Always refill at the reserve.
+- **Perfect hindsight:** the cheapest possible refills, with every price known in advance. No strategy can beat it.
 - Every strategy is topped off at season end, so all buy the same gallons
 
 ::: notes
@@ -207,18 +209,20 @@ The fill-early rule shows how much of any saving comes just from buying earlier,
 #| fig-height: 4.6
 savings |>
   mutate(strategy = fct_reorder(strategy, test),
-         is_model = strategy != "Fill early") |>
-  ggplot(aes(test, strategy, fill = is_model)) +
+         type = case_when(strategy == "Perfect hindsight" ~ "ceiling",
+                          strategy == "Fill early" ~ "rule",
+                          TRUE ~ "model")) |>
+  ggplot(aes(test, strategy, fill = type)) +
   geom_col(width = 0.6) +
   geom_text(aes(label = scales::dollar(test, accuracy = 1)),
             hjust = -0.15, size = 6, color = "#2b2d33") +
-  scale_fill_manual(values = c(`TRUE` = navy, `FALSE` = grey), guide = "none") +
+  scale_fill_manual(values = c(ceiling = orange, model = navy, rule = grey), guide = "none") +
   scale_x_continuous(labels = scales::dollar, expand = expansion(mult = c(0, 0.12))) +
   labs(title = "Savings per season vs. fill at reserve, 2024-25 and 2025-26",
        x = NULL, y = NULL)
 ```
 
-- Out of about **\$`r format(cost_per_season, big.mark = ",")`** per season, and filling early with no model saved \$64.
+- Out of about **\$`r format(cost_per_season, big.mark = ",")`** per season, even perfect hindsight saved only \$93. Filling early with no model saved \$64.
 - Almost all savings came from 2025-26, when prices rose all winter.
 
 ## ...but Not Over 12 Earlier Seasons
@@ -242,59 +246,59 @@ savings |>
 ```
 
 - Each season was predicted by models fit only on earlier seasons.
-- Tuning the buy cutoff (0.30 to 0.80) barely helped.
+- Even perfect hindsight saved only about \$35 per season, so a better model would not change the result.
 
 ::: notes
-Random forest and XGBoost were tuned on these same seasons, so their numbers are slightly optimistic. The best tuned cutoffs only added a few dollars, which suggests the limit is the signal in the data, not the threshold.
+Random forest and XGBoost were tuned on these same seasons, so their numbers are slightly optimistic. Tuning the buy cutoff (0.30 to 0.80) barely helped. The best tuned cutoffs only added a few dollars, which suggests the limit is the signal in the data, not the threshold.
 :::
 
-## Results
+## Timing the Price Is Not a Feasible Way to Save
 
 :::::::::::: columns
 ::::: {.column width="33%"}
 ::: big-stat
-\$79
+\$9
 :::
 
 ::: stat-label
-Logistic regression savings, test seasons
+Best model's savings per season, 12 seasons
 :::
 :::::
 
 ::::: {.column width="33%"}
 ::: big-stat
-\$6
+\$35
 :::
 
 ::: stat-label
-Logistic regression savings, 12-season validation
+Perfect hindsight savings per season, 12 seasons
 :::
 :::::
 
 ::::: {.column width="33%"}
 ::: big-stat
-\$5-10
+2%
 :::
 
 ::: stat-label
-Realistic savings per season from timing
+Share of season cost perfect hindsight saved, test seasons
 :::
 :::::
 ::::::::::::
 
 <br>
 
-- Retail prices follow wholesale markets that are hard to predict weeks ahead, and a tank only allows a few weeks of waiting.
+- The belief is easy to understand: prices change a lot over a winter. But they mostly follow wholesale markets that are hard to predict weeks ahead, and a tank only allows a few weeks of waiting.
 
-## Why a Small Result Is Useful
+## What Homeowners Can Do Instead
 
-- A short backtest made the strategy look much stronger than it was. The longer validation corrected that.
-- Reporting a null result gives a realistic size for the effect
-- **The tank calculator holds up:** knowing the days until the reserve avoids run-outs and costly emergency deliveries.
-- Bigger savings come from using less oil:
+- **Use less oil.** This is where the bigger savings are:
 
   - Weatherization saved 17.7% of fuel oil use in Northeast homes
   - A thermostat setback is worth up to 10% a year
+
+- **Compare dealer quotes.** This may also help.
+- **Track the tank.** Knowing the days until the reserve helps avoid run-outs and small or emergency deliveries, which often cost more per gallon.
 
 ## Limitations and Future Research
 

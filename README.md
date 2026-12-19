@@ -11,7 +11,7 @@ The models are judged in dollars, by replaying each heating season week by week 
 
 ## Results
 
-**Timing heating oil prices is not a feasible way for homeowners to save money.**
+In rural communities, it is a common belief that you can save money on heating oil by buying at the right time. These results do not support it: **timing heating oil prices is not a feasible way for homeowners to save money.**
 
 Average savings per season compared with filling at the reserve level, for a 275 gallon tank:
 

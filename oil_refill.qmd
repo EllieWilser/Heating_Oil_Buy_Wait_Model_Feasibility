@@ -808,9 +808,11 @@ test_tuned |>
 
 ### Conclusion
 
-Timing heating oil prices is not a feasible way for homeowners to save money. I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.
+In rural communities like the one I grew up in, it is a common belief that you can save money on heating oil by buying at the right time. I started this project believing it too. My results do not support it: timing heating oil prices is not a feasible way for homeowners to save money.
 
-#### Why timing the price does not work
+I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.
+
+#### Why the belief does not hold up
 
 **The models saved almost nothing over the long run.** Over 12 seasons (2012-13 to 2023-24, walk-forward), XGBoost saved about \$9 per season, logistic regression \$6 and the random forest \$1, while filling early with no model lost \$3. Tuning the buy cutoff did not help.
 
@@ -818,7 +820,7 @@ Timing heating oil prices is not a feasible way for homeowners to save money. I 
 
 **The good results did not last.** On the two test seasons (2024-25 and 2025-26), logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved \$93 out of about \$4,790 per season, or about 2%.
 
-This makes sense. Retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.
+The belief is easy to understand, because prices do change a lot over a winter and a refill can cost over \$1,000. But retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.
 
 #### What homeowners can do instead
 

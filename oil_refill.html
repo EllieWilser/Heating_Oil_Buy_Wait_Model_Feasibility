@@ -4446,13 +4446,14 @@ to_date_HDD_minus_normal        dist_vs_last_year           dist_change_4w
 </section>
 <section id="conclusion" class="level3">
 <h3 class="anchored" data-anchor-id="conclusion">Conclusion</h3>
-<p>Timing heating oil prices is not a feasible way for homeowners to save money. I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.</p>
-<section id="why-timing-the-price-does-not-work" class="level4">
-<h4 class="anchored" data-anchor-id="why-timing-the-price-does-not-work">Why timing the price does not work</h4>
+<p>In rural communities like the one I grew up in, it is a common belief that you can save money on heating oil by buying at the right time. I started this project believing it too. My results do not support it: timing heating oil prices is not a feasible way for homeowners to save money.</p>
+<p>I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.</p>
+<section id="why-the-belief-does-not-hold-up" class="level4">
+<h4 class="anchored" data-anchor-id="why-the-belief-does-not-hold-up">Why the belief does not hold up</h4>
 <p><strong>The models saved almost nothing over the long run.</strong> Over 12 seasons (2012-13 to 2023-24, walk-forward), XGBoost saved about $9 per season, logistic regression $6 and the random forest $1, while filling early with no model lost $3. Tuning the buy cutoff did not help.</p>
 <p><strong>Even perfect hindsight saved very little.</strong> A household that knew every price in advance would have saved only about $35 per season over those 12 seasons. That is the most any strategy could save under these refill rules, so a better model would not change the conclusion.</p>
 <p><strong>The good results did not last.</strong> On the two test seasons (2024-25 and 2025-26), logistic regression saved about $79 per season, XGBoost $71 and the random forest $48. But filling early with no model saved $64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved $93 out of about $4,790 per season, or about 2%.</p>
-<p>This makes sense. Retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.</p>
+<p>The belief is easy to understand, because prices do change a lot over a winter and a refill can cost over $1,000. But retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.</p>
 </section>
 <section id="what-homeowners-can-do-instead" class="level4">
 <h4 class="anchored" data-anchor-id="what-homeowners-can-do-instead">What homeowners can do instead</h4>
@@ -5771,32 +5772,34 @@ Wright, Marvin N., and Andreas Ziegler. 2017. <span>“<span class="nocase">rang
 <span id="cb33-846"><a href="#cb33-846" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb33-847"><a href="#cb33-847" aria-hidden="true" tabindex="-1"></a><span class="fu">### Conclusion</span></span>
 <span id="cb33-848"><a href="#cb33-848" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-849"><a href="#cb33-849" aria-hidden="true" tabindex="-1"></a>Timing heating oil prices is not a feasible way for homeowners to save money. I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.</span>
+<span id="cb33-849"><a href="#cb33-849" aria-hidden="true" tabindex="-1"></a>In rural communities like the one I grew up in, it is a common belief that you can save money on heating oil by buying at the right time. I started this project believing it too. My results do not support it: timing heating oil prices is not a feasible way for homeowners to save money.</span>
 <span id="cb33-850"><a href="#cb33-850" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-851"><a href="#cb33-851" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Why timing the price does not work</span></span>
+<span id="cb33-851"><a href="#cb33-851" aria-hidden="true" tabindex="-1"></a>I set out to build a tool that tells a household with a 275 gallon tank whether to refill now or wait for a better price, and judged it in dollars against simply refilling at the reserve level. The savings were too small and too unreliable to be worth planning around.</span>
 <span id="cb33-852"><a href="#cb33-852" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-853"><a href="#cb33-853" aria-hidden="true" tabindex="-1"></a>**The models saved almost nothing over the long run.** Over 12 seasons (2012-13 to 2023-24, walk-forward), XGBoost saved about \$9 per season, logistic regression \$6 and the random forest \$1, while filling early with no model lost \$3. Tuning the buy cutoff did not help.</span>
+<span id="cb33-853"><a href="#cb33-853" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Why the belief does not hold up</span></span>
 <span id="cb33-854"><a href="#cb33-854" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-855"><a href="#cb33-855" aria-hidden="true" tabindex="-1"></a>**Even perfect hindsight saved very little.** A household that knew every price in advance would have saved only about \$35 per season over those 12 seasons. That is the most any strategy could save under these refill rules, so a better model would not change the conclusion.</span>
+<span id="cb33-855"><a href="#cb33-855" aria-hidden="true" tabindex="-1"></a>**The models saved almost nothing over the long run.** Over 12 seasons (2012-13 to 2023-24, walk-forward), XGBoost saved about \$9 per season, logistic regression \$6 and the random forest \$1, while filling early with no model lost \$3. Tuning the buy cutoff did not help.</span>
 <span id="cb33-856"><a href="#cb33-856" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-857"><a href="#cb33-857" aria-hidden="true" tabindex="-1"></a>**The good results did not last.** On the two test seasons (2024-25 and 2025-26), logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved \$93 out of about \$4,790 per season, or about 2%.</span>
+<span id="cb33-857"><a href="#cb33-857" aria-hidden="true" tabindex="-1"></a>**Even perfect hindsight saved very little.** A household that knew every price in advance would have saved only about \$35 per season over those 12 seasons. That is the most any strategy could save under these refill rules, so a better model would not change the conclusion.</span>
 <span id="cb33-858"><a href="#cb33-858" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-859"><a href="#cb33-859" aria-hidden="true" tabindex="-1"></a>This makes sense. Retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.</span>
+<span id="cb33-859"><a href="#cb33-859" aria-hidden="true" tabindex="-1"></a>**The good results did not last.** On the two test seasons (2024-25 and 2025-26), logistic regression saved about \$79 per season, XGBoost \$71 and the random forest \$48. But filling early with no model saved \$64 on its own, and almost all of the savings came from 2025-26, when prices rose through the winter. Even then, perfect hindsight saved \$93 out of about \$4,790 per season, or about 2%.</span>
 <span id="cb33-860"><a href="#cb33-860" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-861"><a href="#cb33-861" aria-hidden="true" tabindex="-1"></a><span class="fu">#### What homeowners can do instead</span></span>
+<span id="cb33-861"><a href="#cb33-861" aria-hidden="true" tabindex="-1"></a>The belief is easy to understand, because prices do change a lot over a winter and a refill can cost over \$1,000. But retail heating oil prices mostly follow wholesale markets that are hard to predict weeks ahead, and a home tank only allows a waiting window of a few weeks.</span>
 <span id="cb33-862"><a href="#cb33-862" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-863"><a href="#cb33-863" aria-hidden="true" tabindex="-1"></a>Bigger savings come from using less oil. Weatherization saved 17.7% of fuel oil use in Northeast homes <span class="co">[</span><span class="ot">@ornl1994</span><span class="co">]</span>, and a thermostat setback is worth up to 10% a year <span class="co">[</span><span class="ot">@doe_thermostats</span><span class="co">]</span>. Comparing dealer quotes may also help.</span>
+<span id="cb33-863"><a href="#cb33-863" aria-hidden="true" tabindex="-1"></a><span class="fu">#### What homeowners can do instead</span></span>
 <span id="cb33-864"><a href="#cb33-864" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-865"><a href="#cb33-865" aria-hidden="true" tabindex="-1"></a>The tank side of the tool is still useful. Knowing how many days are left before the reserve level helps a household avoid running out and avoid small or emergency deliveries, which often cost more per gallon.</span>
+<span id="cb33-865"><a href="#cb33-865" aria-hidden="true" tabindex="-1"></a>Bigger savings come from using less oil. Weatherization saved 17.7% of fuel oil use in Northeast homes <span class="co">[</span><span class="ot">@ornl1994</span><span class="co">]</span>, and a thermostat setback is worth up to 10% a year <span class="co">[</span><span class="ot">@doe_thermostats</span><span class="co">]</span>. Comparing dealer quotes may also help.</span>
 <span id="cb33-866"><a href="#cb33-866" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-867"><a href="#cb33-867" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Limitations and future work</span></span>
+<span id="cb33-867"><a href="#cb33-867" aria-hidden="true" tabindex="-1"></a>The tank side of the tool is still useful. Knowing how many days are left before the reserve level helps a household avoid running out and avoid small or emergency deliveries, which often cost more per gallon.</span>
 <span id="cb33-868"><a href="#cb33-868" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-869"><a href="#cb33-869" aria-hidden="true" tabindex="-1"></a>The prices are EIA&#39;s weekly New York averages, not an individual dealer&#39;s quote. The results cover one weather station, one tank size, an assumed K-factor, only two test seasons, and my choices for the reserve level, minimum delivery and 5 cent threshold. In future work I would look for seasonality by comparing a SARIMA model with a time-series foundation model, test a hedge using Kalshi&#39;s weekly heating oil markets, and estimate a real K-factor from real delivery records.</span>
+<span id="cb33-869"><a href="#cb33-869" aria-hidden="true" tabindex="-1"></a><span class="fu">#### Limitations and future work</span></span>
 <span id="cb33-870"><a href="#cb33-870" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-871"><a href="#cb33-871" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb33-871"><a href="#cb33-871" aria-hidden="true" tabindex="-1"></a>The prices are EIA&#39;s weekly New York averages, not an individual dealer&#39;s quote. The results cover one weather station, one tank size, an assumed K-factor, only two test seasons, and my choices for the reserve level, minimum delivery and 5 cent threshold. In future work I would look for seasonality by comparing a SARIMA model with a time-series foundation model, test a hedge using Kalshi&#39;s weekly heating oil markets, and estimate a real K-factor from real delivery records.</span>
 <span id="cb33-872"><a href="#cb33-872" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb33-873"><a href="#cb33-873" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
-<span id="cb33-874"><a href="#cb33-874" aria-hidden="true" tabindex="-1"></a>:::</span>
+<span id="cb33-873"><a href="#cb33-873" aria-hidden="true" tabindex="-1"></a><span class="fu">## References</span></span>
+<span id="cb33-874"><a href="#cb33-874" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb33-875"><a href="#cb33-875" aria-hidden="true" tabindex="-1"></a>::: {#refs}</span>
+<span id="cb33-876"><a href="#cb33-876" aria-hidden="true" tabindex="-1"></a>:::</span>
 </code></pre></div><button title="Copy to Clipboard" class="code-copy-button" data-in-quarto-modal><i class="bi"></i></button></div>
 </div></div></div></div></div>
 </div> <!-- /content -->
